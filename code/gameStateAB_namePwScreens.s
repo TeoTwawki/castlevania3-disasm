@@ -150,8 +150,8 @@ B3_105a:		sta wGameSubstate			; 85 19
 B3_105c:		rts				; 60 
 
 
-B3_105d:		lda #$ff		; a9 ff
-B3_105f:		sta $3a			; 85 3a
+B3_105d:		jsr hack_newGame		; HACK: sets $3a=$ff and clears ownership (was: lda #$ff / sta $3a)
+	nop
 B3_1061:		lda #GS_INTRO_CUTSCENE		; a9 09
 B3_1063:		jmp setNewGameState		; 4c 74 e5
 
@@ -1245,8 +1245,9 @@ B3_1762:		and #$03		; 29 03
 B3_1764:		bne B3_1768 ; d0 02
 
 B3_1766:		lda #$ff		; a9 ff
-B3_1768:		sta $3a			; 85 3a
-B3_176a:		lda $0788		; ad 88 07
+B3_1768:		jsr hack_pwPartner		; HACK: sets $3a, clears ownership, reloads $0788 (was: sta $3a / lda $0788)
+	nop
+	nop
 B3_176d:		and #$10		; 29 10
 B3_176f:		beq B3_1777 ; f0 06
 

@@ -1383,13 +1383,13 @@ B0_10b0:		bne B0_10b7 ; d0 05
 
 B0_10b2:		lda #$01		; a9 01
 B0_10b4:		sta wHardMode.w		; 8d f6 07
-B0_10b7:		lda #$02		; a9 02
+B0_10b7:		lda #$10		; HACK: 10 lives as standard (was: lda #$02)
 B0_10b9:		sta wCurrLivesLeft			; 85 35
 B0_10bb:		rts				; 60 
 
 
-B0_10bc:		lda #$10		; a9 10
-B0_10be:		bne B0_10b9 ; d0 f9
+B0_10bc:		jmp hack_helpMe		; HACK: HELP ME gives all partners (was: lda #$10 / bne B0_10b9)
+	nop
 
 set5hearts_fullLifeBars:
 	lda #$05
@@ -2214,12 +2214,17 @@ B0_15f0:		bne B0_15f7 ; d0 05
 
 B0_15f2:		lda #$04		; a9 04
 B0_15f4:		sta wOamSpecIdxDoubled.w		; 8d 00 04
-B0_15f7:		lda wCurrCharacterIdx			; a5 3b
-B0_15f9:		eor #$01		; 49 01
-B0_15fb:		sta wCurrCharacterIdx			; 85 3b
-B0_15fd:		tay				; a8 
-B0_15fe:		lda wUsableChars.w, y
-B0_1601:		sta wCurrPlayer.w		; 8d 4e 05
+B0_15f7:		jsr hack_cycleCharacter	; HACK: cycle through all collected characters (was: flip wCurrCharacterIdx, load wCurrPlayer; same size)
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 B0_1604:		jsr vramQueueOtherCharImage		; 20 4b 8e
 B0_1607:		jsr $8e61		; 20 61 8e
 B0_160a:		jsr $e61e		; 20 1e e6

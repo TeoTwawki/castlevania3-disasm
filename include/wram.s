@@ -906,7 +906,13 @@ wSoundModeSongSelected: ; $780
     db
 
 w781:
-    dsb $c2-$81
+    dsb $bc-$81
+
+wPartnerSubweapons: ; $7bc HACK: saved sub-weapon per character id (0-3)
+    dsb 4
+
+w7c0:
+    dsb $c2-$c0
 
 wSpawnerID: ; $7c2
     dsb NUM_SPAWNERS
@@ -935,8 +941,11 @@ w7ec:
 wHardMode: ; $7f6
     db
 
-w7f7:
-    dsb $800-$7f7
+wOwnedPartners: ; $7f7 HACK: bitmask of collected partners (bit = 1<<characterId)
+    db
+
+w7f8:
+    dsb $800-$7f8
 
 wramEnd:
     .db

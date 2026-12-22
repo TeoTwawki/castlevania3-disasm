@@ -1354,3 +1354,68 @@ B3_1d63:	.db $03
 B3_1d64:	.db $03
 B3_1d65:	.db $03
 B3_1d66:	.db $03
+
+;=========================================================================================
+; HACK: partner ownership tracking (see hack_cycleCharacter in bank01)
+;=========================================================================================
+hack_partnerBitTbl_b3:
+	.db $00 $02 $04 $08
+
+; input: a - id of the character joining. preserves a, x, y.
+; sets $3a to the new partner, then runs $87ec (as the original code did)
+hack_recordJoin:
+	pha
+	txa
+	pha
+	tya
+	pha
+	lda $3a
+	cmp #$ff
+	beq hack_recordJoin_fresh
+	tax
+	lda $86
+	sta wPartnerSubweapons.w, x ; save the previous partner's sub-weapon
+	lda wOwnedPartners.w
+	ora hack_partnerBitTbl_b3.w, x
+	bne hack_recordJoin_merge
+hack_recordJoin_fresh:
+	lda #$00
+hack_recordJoin_merge:
+	sta wOwnedPartners.w
+	tsx
+	lda $0103, x
+	sta $3a
+	tax
+	lda wPartnerSubweapons.w, x
+	sta $86                    ; new partner starts with their own saved sub-weapon
+	lda wOwnedPartners.w
+	ora hack_partnerBitTbl_b3.w, x
+	sta wOwnedPartners.w
+	pla
+	tay
+	pla
+	tax
+	pla
+	jmp $87ec
+
+hack_newGame:
+	lda #$ff
+	sta $3a
+	lda #$00
+	sta wPartnerSubweapons.w
+	sta wPartnerSubweapons.w+1
+	sta wPartnerSubweapons.w+2
+	sta wPartnerSubweapons.w+3
+	sta wOwnedPartners.w
+	rts
+
+hack_pwPartner:
+	sta $3a
+	lda #$00
+	sta wPartnerSubweapons.w
+	sta wPartnerSubweapons.w+1
+	sta wPartnerSubweapons.w+2
+	sta wPartnerSubweapons.w+3
+	sta wOwnedPartners.w
+	lda $0788
+	rts

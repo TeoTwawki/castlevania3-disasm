@@ -2710,3 +2710,86 @@ B1_1eb4:		.db $00				; 00
 B1_1eb5:		.db $00				; 00
 B1_1eb6:		.db $00				; 00
 B1_1eb7:		.db $00				; 00
+
+;=========================================================================================
+; HACK: all partners collectable; the swap button cycles Trevor -> each owned partner -> Trevor
+; wOwnedPartners ($07f7) has bit (1<<id) set for each collected partner (Sypha=1, Grant=2, Alucard=3)
+;=========================================================================================
+hack_partnerBitTbl:
+	.db $00 $02 $04 $08
+
+; input: x - first character id to test
+; output: carry clear and x = first owned partner id >= x; carry set if none
+hack_findFrom:
+	cpx #$04
+	bcs hack_findNone
+	lda wOwnedPartners.w
+	and hack_partnerBitTbl.w, x
+	bne hack_findFound
+	inx
+	bne hack_findFrom
+hack_findFound:
+	clc
+	rts
+hack_findNone:
+	sec
+	rts
+
+hack_cycleCharacter:
+	lda $3a
+	cmp #$ff
+	beq hack_plainFlip         ; no partner: original behavior
+	tax
+	lda $86
+	sta wPartnerSubweapons.w, x ; save the leaving partner's sub-weapon
+	lda wOwnedPartners.w
+	ora hack_partnerBitTbl.w, x
+	sta wOwnedPartners.w       ; make sure the current partner counts as owned
+	lda wCurrCharacterIdx
+	bne hack_fromPartner
+	ldx #$01                   ; from Trevor: go to the lowest owned partner
+	jsr hack_findFrom
+	stx $3a
+	lda #$01
+	bne hack_setIdx
+hack_fromPartner:
+	ldx $3a
+	inx
+	jsr hack_findFrom          ; next higher owned partner
+	bcs hack_toTrevor
+	stx $3a
+	lda #$01
+	bne hack_setIdx
+hack_toTrevor:
+	ldx #$01                   ; no higher partner: back to Trevor, with lowest partner staged in slot 1
+	jsr hack_findFrom
+	stx $3a
+	lda #$00
+hack_setIdx:
+	sta wCurrCharacterIdx
+	tay
+	ldx $3a
+	lda wPartnerSubweapons.w, x
+	sta $86                    ; load the new slot 1 partner's own sub-weapon
+	lda wUsableChars.w, y
+	sta wCurrPlayer.w
+	rts
+hack_plainFlip:
+	lda wCurrCharacterIdx
+	eor #$01
+	sta wCurrCharacterIdx
+	tay
+	lda wUsableChars.w, y
+	sta wCurrPlayer.w
+	rts
+
+; HACK: name "HELP ME" - all three partners collected, Sypha in the partner slot, then standard lives
+hack_helpMe:
+	lda #$01
+	sta $3a
+	lda #$0e
+	sta wOwnedPartners.w
+	lda wPartnerSubweapons.w+1
+	sta $86
+	lda #$10
+	jmp B0_10b9

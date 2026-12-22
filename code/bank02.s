@@ -332,7 +332,7 @@ B2_0208:		inc $01			; e6 01
 B2_020a:		jmp $8263		; 4c 63 82
 
 
-B2_020d:		ldy $3a			; a4 3a
+B2_020d:		ldy #$ff			; HACK: always take the no-partner (join) path (was: ldy $3a)
 B2_020f:		cpy #$ff		; c0 ff
 B2_0211:		beq B2_0263 ; f0 50
 
@@ -845,7 +845,7 @@ B2_0558:		sta $07ef		; 8d ef 07
 B2_055b:		ldy #$04		; a0 04
 B2_055d:		bne B2_0597 ; d0 38
 
-B2_055f:		lda $3a			; a5 3a
+B2_055f:		lda #$ff			; HACK: always take the no-partner (join) path (was: lda $3a)
 B2_0561:		cmp #$ff		; c9 ff
 B2_0563:		beq B2_056e ; f0 09
 
@@ -1173,7 +1173,7 @@ B2_0770:		sta $07f3		; 8d f3 07
 B2_0773:		rts				; 60 
 
 
-B2_0774:		lda $3a			; a5 3a
+B2_0774:		lda #$ff			; HACK: always take the no-partner (join) path (was: lda $3a)
 B2_0776:		cmp #$ff		; c9 ff
 B2_0778:		beq B2_0783 ; f0 09
 
@@ -1195,8 +1195,9 @@ B2_0791:		dec wEntityAlarmOrStartYforSinusoidalMovement.w, x	; de 06 06
 B2_0794:		lda wEntityObjectIdxes.w, x	; bd 4e 05
 B2_0797:		sec				; 38 
 B2_0798:		sbc #$01		; e9 01
-B2_079a:		sta $3a			; 85 3a
-B2_079c:		jsr $87ec		; 20 ec 87
+B2_079a:		jsr hack_recordJoin	; HACK: sets $3a, records ownership, then runs $87ec (was: sta $3a / jsr $87ec)
+	nop
+	nop
 B2_079f:		inx				; e8 
 B2_07a0:		cpx #$0d		; e0 0d
 B2_07a2:		bne B2_0785 ; d0 e1
@@ -1227,8 +1228,9 @@ B2_07c8:		dec wEntityAlarmOrStartYforSinusoidalMovement.w, x	; de 06 06
 B2_07cb:		lda wEntityObjectIdxes.w, x	; bd 4e 05
 B2_07ce:		sec				; 38 
 B2_07cf:		sbc #$01		; e9 01
-B2_07d1:		sta $3a			; 85 3a
-B2_07d3:		jsr $87ec		; 20 ec 87
+B2_07d1:		jsr hack_recordJoin	; HACK: sets $3a, records ownership, then runs $87ec (was: sta $3a / jsr $87ec)
+	nop
+	nop
 B2_07d6:		lda wCurrPlayer.w		; ad 4e 05
 B2_07d9:		beq B2_07e6 ; f0 0b
 
@@ -4246,7 +4248,7 @@ B2_1ab7:		lda #$00		; a9 00
 B2_1ab9:		sta wEntityHorizSpeed.w, x	; 9d f2 04
 B2_1abc:		sta wEntityHorizSubSpeed.w, x	; 9d 09 05
 B2_1abf:		lda #$0e		; a9 0e
-B2_1ac1:		ldy $3a			; a4 3a
+B2_1ac1:		ldy #$ff			; HACK: always take the no-partner (join) path (was: ldy $3a)
 B2_1ac3:		cpy #$ff		; c0 ff
 B2_1ac5:		bne B2_1ac9 ; d0 02
 

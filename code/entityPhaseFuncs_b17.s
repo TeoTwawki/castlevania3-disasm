@@ -529,7 +529,7 @@ B23_0348:		jsr jumpTablePreserveY		; 20 6d e8
 	.dw $a388
 	.dw $a38c
 	.dw $a371
-	.dw $a3b4
+	.dw $a388		; HACK: Alucard can use holy water (was $a3b4: hearts/stopwatch handler)
 B23_0353:		lda #$97		; a9 97
 B23_0355:		jmp $a398		; 4c 98 a3
 
