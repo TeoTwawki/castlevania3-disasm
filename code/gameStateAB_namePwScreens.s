@@ -1187,16 +1187,17 @@ B3_1702:		lsr a			; 4a
 B3_1703:		rol $00			; 26 00
 B3_1705:		rol $00			; 26 00
 B3_1707:		rol $00			; 26 00
-B3_1709:		lda $3a			; a5 3a
-B3_170b:		bpl B3_170f ; 10 02
-
-B3_170d:		lda #$00		; a9 00
-B3_170f:		ora $00			; 05 00
+B3_1709:		jsr hack_pwEncode		; HACK: collected-partner mask into bits 0-2 (was: lda $3a / bpl / lda #$00 / ora $00)
+	nop
+	nop
+	nop
+	nop
+	nop
 B3_1711:		asl a			; 0a
 B3_1712:		ora wHardMode.w		; 0d f6 07
 B3_1715:		sta $0788		; 8d 88 07
 B3_1718:		lda wGameStateLoopCounter			; a5 1a
-B3_171a:		lsr a			; 4a
+B3_171a:		clc				; HACK: fixed hash salt (was: lsr a)
 B3_171b:		lda #$50		; a9 50
 B3_171d:		bcc B3_1721 ; 90 02
 
@@ -1239,13 +1240,17 @@ B3_1755:		rts				; 60
 B3_1756:		lda $0788		; ad 88 07
 B3_1759:		and #$01		; 29 01
 B3_175b:		sta wHardMode.w		; 8d f6 07
-B3_175e:		lda $0788		; ad 88 07
-B3_1761:		lsr a			; 4a
-B3_1762:		and #$03		; 29 03
-B3_1764:		bne B3_1768 ; d0 02
-
-B3_1766:		lda #$ff		; a9 ff
-B3_1768:		jsr hack_pwPartner		; HACK: sets $3a, clears ownership, reloads $0788 (was: sta $3a / lda $0788)
+B3_175e:		jsr hack_pwDecode		; HACK: collected-partner mask from bits 1-3, returns a = $0788 (was: partner field decode)
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 	nop
 	nop
 B3_176d:		and #$10		; 29 10
@@ -1407,7 +1412,7 @@ B3_1864:		rts				; 60
 
 B3_1865:		ldy #$50		; a0 50
 B3_1867:		lda $0788		; ad 88 07
-B3_186a:		and #$08		; 29 08
+B3_186a:		and #$00		; HACK: fixed hash salt (was: and #$08)
 B3_186c:		beq B3_1870 ; f0 02
 
 B3_186e:		ldy #$a0		; a0 a0
@@ -1432,7 +1437,7 @@ B3_188c:		cmp #$10		; c9 10
 B3_188e:		bcs B3_18b5 ; b0 25
 
 B3_1890:		lda $0788		; ad 88 07
-B3_1893:		and #$06		; 29 06
+B3_1893:		and #$00		; HACK: skip partner-vs-stage check (was: and #$06)
 B3_1895:		sta $00			; 85 00
 B3_1897:		beq B3_18b5 ; f0 1c
 

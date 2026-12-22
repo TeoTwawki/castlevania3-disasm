@@ -1409,13 +1409,49 @@ hack_newGame:
 	sta wOwnedPartners.w
 	rts
 
-hack_pwPartner:
+; returns a = collected-partner mask (bit0 Sypha, bit1 Grant, bit2 Alucard) merged into $00 (bit 2 of $00 cleared first)
+hack_pwEncode:
+	lda wOwnedPartners.w
+	ldx $3a
+	cpx #$ff
+	beq hack_pwEncode_noCurrent
+	ora hack_partnerBitTbl_b3.w, x
+hack_pwEncode_noCurrent:
+	lsr a
+	and #$07
+	pha
+	lda $00
+	and #$fb
+	sta $00
+	pla
+	ora $00
+	rts
+
+; decodes the collected mask, sets the lowest collected partner as partner, returns a = $0788
+hack_pwDecode:
+	lda $0788
+	lsr a
+	and #$07
+	asl a
+	sta wOwnedPartners.w
+	lda #$ff
 	sta $3a
+	ldx #$01
+hack_pwDecode_loop:
+	lda wOwnedPartners.w
+	and hack_partnerBitTbl_b3.w, x
+	bne hack_pwDecode_found
+	inx
+	cpx #$04
+	bne hack_pwDecode_loop
+	beq hack_pwDecode_clear
+hack_pwDecode_found:
+	stx $3a
+hack_pwDecode_clear:
 	lda #$00
 	sta wPartnerSubweapons.w
 	sta wPartnerSubweapons.w+1
 	sta wPartnerSubweapons.w+2
 	sta wPartnerSubweapons.w+3
-	sta wOwnedPartners.w
 	lda $0788
 	rts

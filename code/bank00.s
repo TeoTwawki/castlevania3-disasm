@@ -1148,10 +1148,12 @@ B0_0f7f:		rts				; 60
 
 func_00_1f80:
 B0_0f80:		jsr func_00_107f		; 20 7f 90
-B0_0f83:		lda #$00		; a9 00
-B0_0f85:		sta $36			; 85 36
-B0_0f87:		sta $37			; 85 37
-B0_0f89:		sta $38			; 85 38
+B0_0f83:		jsr hack_startSession	; HACK: also forces Trevor and clears sub-weapons (was: lda #$00 / sta $36 / sta $37 / sta $38)
+	nop
+	nop
+	nop
+	nop
+	nop
 B0_0f8b:		ldy $2e			; a4 2e
 
 B0_0f8d:		lda data_00_0f9e.w, y	; b9 9e 8f

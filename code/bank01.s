@@ -2793,3 +2793,18 @@ hack_helpMe:
 	sta $86
 	lda #$10
 	jmp B0_10b9
+
+; HACK: every game start (new game, password, continue) begins as Trevor with the partner slot staged
+hack_startSession:
+	lda #$00
+	sta $36
+	sta $37
+	sta $38
+	sta wCurrCharacterIdx
+	sta wCurrPlayer.w
+	sta $86
+	sta wPartnerSubweapons.w
+	sta wPartnerSubweapons.w+1
+	sta wPartnerSubweapons.w+2
+	sta wPartnerSubweapons.w+3
+	rts
