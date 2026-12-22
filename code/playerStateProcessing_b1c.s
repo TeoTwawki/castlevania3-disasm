@@ -370,7 +370,8 @@ B28_027d:		lda ($08), y	; b1 08
 B28_027f:		tay				; a8 
 B28_0280:		lda wPlayerHealth			; a5 3c
 B28_0282:		sec				; 38 
-B28_0283:		sbc $830c, y	; f9 0c 83
+B28_0283:		sbc #$00		; HACK infinite health (was: sbc $830c, y). same size: e9 00 ea
+	nop
 B28_0286:		bcs B28_028a ; b0 02
 
 B28_0288:		lda #$00		; a9 00
