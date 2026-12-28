@@ -1,5 +1,6 @@
 
 import sys
+from alucardSprites import alucardChrEdits
 
 header = [
     0x4e, 0x45, 0x53, 0x1a, 0x10, 0x10, 0x50, 0x00,
@@ -30,6 +31,10 @@ hackChrCopies = [
 chrData = bytearray(chrData)
 for dest, src, length in hackChrCopies:
     chrData[dest:dest+length] = chrData[src:src+length]
+
+# Alucard graphics modernization, credit: Wilver (see tools/alucardSprites.py)
+for off, data in alucardChrEdits:
+    chrData[off:off+len(data)] = data
 
 if isExtended:
     chrData += bytearray(0x100000-len(chrData))

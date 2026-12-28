@@ -1,0 +1,41 @@
+# Alucard graphics modernization (longer blonde hair): sprites and HUD portrait.
+# Sprite patch "Alucard Sprite Patch" by Wilver:
+#   https://www.romhack.ing/database/content/entry/oNNu5JQBNs8FWu0Calzs/alucard-sprite-patch
+#   author: https://www.romhack.ing/database/author/entry/ltNt5JQBNs8FWu0CUUy_/wilver
+# Stored here as byte edits to CHR ROM: (offset into CHR, bytes).
+alucardChrEdits = [
+    (0x1811, bytes.fromhex("78b4da6eb6ebdd000078bc9c6c766207")),
+    (0x1833, bytes.fromhex("f7aedf1f1f080300c8d50408087078e8f8")),
+    (0x184b, bytes.fromhex("00100808")),
+    (0x1858, bytes.fromhex("04c400")),
+    (0x18b0, bytes.fromhex("78b4da6eb6ebdd730078bc9c6c7662")),
+    (0x194f, bytes.fromhex("03")),
+    (0x1958, bytes.fromhex("0105c9")),
+    (0x1b2b, bytes.fromhex("0100060401")),
+    (0x1b38, bytes.fromhex("01c2")),
+    (0x1b81, bytes.fromhex("5a6d375b766e3a003c5e4e343931")),
+    (0x1bb8, bytes.fromhex("2010380c0408")),
+    (0x1c01, bytes.fromhex("5a6d375b766e3a003c5e4e343931")),
+    (0x1c8d, bytes.fromhex("f0e2e4")),
+    (0x1cc0, bytes.fromhex("78c7bdb9bb9fcfbf00387e7e7c683119")),
+    (0x1cd8, bytes.fromhex("01030f00e0")),
+    (0x1cee, bytes.fromhex("c4c2")),
+    (0x1cf8, bytes.fromhex("c282020205")),
+    (0x1d50, bytes.fromhex("1e3f6b6d777f67ff03183c3e3c3c3e3c")),
+    (0xabf0, bytes.fromhex("78b4da6eb6ebdd730078bc9c6c76621c07")),
+    (0xac13, bytes.fromhex("f7aedf1f1f080300c8d50408087078e8f8")),
+    (0xac2b, bytes.fromhex("00100808")),
+    (0xac38, bytes.fromhex("04c400")),
+    (0xad0f, bytes.fromhex("03")),
+    (0xad18, bytes.fromhex("0105c9")),
+    (0xad8f, bytes.fromhex("03")),
+    (0xad98, bytes.fromhex("05050549")),
+    (0xadb8, bytes.fromhex("00083c")),
+    (0xadce, bytes.fromhex("1f2f")),
+    (0xadd8, bytes.fromhex("a7a747")),
+    (0xe542, bytes.fromhex("0001030303050001030707070703e5dddea1cfcf6e6403637d7e")),
+    (0xe562, bytes.fromhex("00c0c0d0d0d000c0e0f0f0e0e0e0b7bb4387070d0f0bc0c6be7c")),
+    (0x108e1, bytes.fromhex("000f1f1f1f1e3e000f1f3f3f3f3f3f0030e8f0f4f4e4c000e0e0f0e0e0e0c0")),
+    (0x109e0, bytes.fromhex("3d78616f6766c3c07f7d797f6f4e8f05c2020200404283a30020")),
+    (0x10af0, bytes.fromhex("73e352328480800070e858")),
+]
