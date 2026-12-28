@@ -2740,8 +2740,7 @@ hack_cycleCharacter:
 	cmp #$ff
 	beq hack_plainFlip         ; no partner: original behavior
 	tax
-	lda $86
-	sta wPartnerSubweapons.w, x ; save the leaving partner's sub-weapon
+	jsr hack_saveWeapon_b1      ; save the leaving partner's sub-weapon + shot level
 	lda wOwnedPartners.w
 	ora hack_partnerBitTbl.w, x
 	sta wOwnedPartners.w       ; make sure the current partner counts as owned
@@ -2769,8 +2768,7 @@ hack_setIdx:
 	sta wCurrCharacterIdx
 	tay
 	ldx $3a
-	lda wPartnerSubweapons.w, x
-	sta $86                    ; load the new slot 1 partner's own sub-weapon
+	jsr hack_loadWeapon_b1     ; load the new slot 1 partner's own sub-weapon + shot level
 	lda wUsableChars.w, y
 	sta wCurrPlayer.w
 	rts
@@ -2789,10 +2787,64 @@ hack_helpMe:
 	sta $3a
 	lda #$0e
 	sta wOwnedPartners.w
+	lda #$01
+	sta wPartnerSubweapons.w   ; HELP ME flag: infinite health (byte 0 is otherwise unused)
 	lda wPartnerSubweapons.w+1
 	sta $86
 	lda #$10
 	jmp B0_10b9
+
+; saved partner byte = sub-weapon id (low nibble) | shot level (high nibble). x = partner id
+hack_saveWeapon_b1:
+	lda $88
+	asl a
+	asl a
+	asl a
+	asl a
+	ora $86
+	sta wPartnerSubweapons.w, x
+	rts
+
+hack_loadWeapon_b1:
+	lda wPartnerSubweapons.w, x
+	pha
+	and #$0f
+	cmp #$0c                   ; sanitize: ids 0-$0b only
+	bcc +
+	lda #$00
++	sta $86
+	pla
+	lsr a
+	lsr a
+	lsr a
+	lsr a
+	cmp #$03                   ; sanitize: shot level 0-2 only
+	bcc +
+	lda #$00
++	sta $88
+	rts
+
+; HACK: the work-RAM clear on block/stage load wipes $0700-$07f5, which holds the HELP ME flag and the
+; partners' saved sub-weapons ($07bc-$07bf). Keep them on the stack across it.
+hack_clear50:
+	lda $07bf
+	pha
+	lda $07be
+	pha
+	lda $07bd
+	pha
+	lda $07bc
+	pha
+	jsr clearAlargePartOfWram_50hUp_todo
+	pla
+	sta $07bc
+	pla
+	sta $07bd
+	pla
+	sta $07be
+	pla
+	sta $07bf
+	rts
 
 ; HACK: every game start (new game, password, continue) begins as Trevor with the partner slot staged
 hack_startSession:
@@ -2803,8 +2855,61 @@ hack_startSession:
 	sta wCurrCharacterIdx
 	sta wCurrPlayer.w
 	sta $86
-	sta wPartnerSubweapons.w
 	sta wPartnerSubweapons.w+1
 	sta wPartnerSubweapons.w+2
 	sta wPartnerSubweapons.w+3
+	rts
+
+; returns a = id of the character the swap button goes to next (N flag set if none)
+hack_nextCharId:
+	lda wCurrCharacterIdx
+	bne hack_nextCharId_fromPartner
+	lda $3a
+	rts
+hack_nextCharId_fromPartner:
+	lda $3a
+	cmp #$ff
+	beq hack_nextCharId_done
+	tax
+	inx
+	jsr hack_findFrom
+	bcs hack_nextCharId_trevor
+	txa
+	rts
+hack_nextCharId_trevor:
+	lda #$00
+hack_nextCharId_done:
+	rts
+
+; HACK: replaces the stage-start clear of $0780-$07c2, leaving $07bc-$07bf alone
+hack_clearHigh:
+	ldx #$00
+	txa
+hack_clearHigh_loop:
+	sta $0780, x
+	inx
+	cpx #$3c
+	bne hack_clearHigh_loop
+	sta $07c0
+	sta $07c1
+	sta $07c2
+	rts
+
+; HACK: HUD sub-weapon icon. Alucard's own sprite bank has no holy water icon tiles, so his holy water
+; icon is a separate layout (his group $06, idx $34) drawn from tiles $78/$7a, which his shortened transform frees.
+hack_hudIcon:
+	lda #$01
+	sta $04c0
+	lda wCurrPlayer.w
+	cmp #$03
+	bne hack_hudIcon_end
+	ldy wCurrCharacterIdx
+	lda wCurrSubweapon.w, y
+	cmp #$04
+	bne hack_hudIcon_end
+	lda #$34
+	sta $0418
+	lda #$06
+	sta $04a4
+hack_hudIcon_end:
 	rts

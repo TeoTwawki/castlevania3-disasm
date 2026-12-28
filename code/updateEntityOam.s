@@ -99,7 +99,7 @@ oamNonCachedAttr_getTileBasedOnStopwatch:
 
 
 updateEntityOam:
-	ldy wEntityOamSpecGroupDoubled.w, x
+	jsr hack_specGroup ; HACK: was ldy wEntityOamSpecGroupDoubled.w, x
 	sty wCurrEntitySpecGroupDoubled
 
 ; get oam spec group addr and spec idx addr
@@ -108,7 +108,7 @@ updateEntityOam:
 	lda oamSpecData.w+1, y
 	sta wCurrEntityOamSpecGroupAddr+1
 
-	ldy wOamSpecIdxDoubled.w, x
+	jsr hack_specIdx ; HACK: was ldy wOamSpecIdxDoubled.w, x
 	lda (wCurrEntityOamSpecGroupAddr), y
 	sta wCurrEntityOamSpecIdxAddr
 	iny

@@ -156,10 +156,10 @@ B28_00fd:		adc #$04		; 69 04
 @notDucking:
 B28_0101:		lda wCurrPlayer.w		; ad 4e 05
 +	sta $82			; 85 82
-B28_0106:		lda $af			; a5 af
-B28_0108:		beq B28_010c ; f0 02
-
-B28_010a:		dec $af			; c6 af
+B28_0106:		jsr hack_perFrame		; HACK: includes the original $af countdown, plus HELP ME triple shot
+	nop
+	nop
+	nop
 B28_010c:		lda $bf			; a5 bf
 B28_010e:		bne B28_012b ; d0 1b
 
@@ -254,8 +254,8 @@ B28_019e:		sta $05eb		; 8d eb 05
 B28_01a1:		rts				; 60 
 
 B28_01a2:		nop				; ea 
-B28_01a3:		lda $80			; a5 80
-B28_01a5:		ora $ad			; 05 ad
+B28_01a3:		jsr hack_isImmune		; HACK: also immune while HELP ME is active (was: lda $80 / ora $ad)
+	nop
 B28_01a7:		bne B28_012b ; d0 82
 
 B28_01a9:		lda wCurrPlayer.w		; ad 4e 05
@@ -370,8 +370,7 @@ B28_027d:		lda ($08), y	; b1 08
 B28_027f:		tay				; a8 
 B28_0280:		lda wPlayerHealth			; a5 3c
 B28_0282:		sec				; 38 
-B28_0283:		sbc #$00		; HACK infinite health (was: sbc $830c, y). same size: e9 00 ea
-	nop
+B28_0283:		sbc $830c, y	; f9 0c 83
 B28_0286:		bcs B28_028a ; b0 02
 
 B28_0288:		lda #$00		; a9 00

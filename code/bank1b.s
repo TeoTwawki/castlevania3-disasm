@@ -1236,3 +1236,39 @@ changeLampGfx:
 	sta wOam.tile.w, x
 	rts
 .endif
+
+;=========================================================================================
+; HACK: Alucard's bank has no holy water item art at the tiles the dropped item uses ($66/$68 are bat tiles),
+; so for Alucard draw it with his HUD holy water layout (group 6 / spec $34, same offsets, tiles $78/$7a)
+;=========================================================================================
+hack_specGroup:
+	ldy wEntityOamSpecGroupDoubled.w, x
+	bne hack_specGroup_end
+	lda wOamSpecIdxDoubled.w, x
+	cmp #$50                   ; holy water item on the ground
+	beq hack_specGroup_chk
+	cmp #$52                   ; thrown holy water bottle
+	bne hack_specGroup_end
+hack_specGroup_chk:
+	lda wCurrPlayer.w
+	cmp #$03
+	bne hack_specGroup_end
+	ldy #$06
+hack_specGroup_end:
+	rts
+
+hack_specIdx:
+	ldy wOamSpecIdxDoubled.w, x
+	lda wCurrEntitySpecGroupDoubled
+	cmp #$06
+	bne hack_specIdx_end
+	cpy #$50
+	beq hack_specIdx_item
+	cpy #$52
+	bne hack_specIdx_end
+	ldy #$36
+	rts
+hack_specIdx_item:
+	ldy #$34
+hack_specIdx_end:
+	rts

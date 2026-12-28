@@ -1318,16 +1318,17 @@ B29_0832:		sta wPlayerStateDoubled.w		; 8d 65 05
 B29_0835:		rts				; 60 
 
 
-B29_0836:		lda wNumHearts			; a5 84
-B29_0838:		beq B29_0849 ; f0 0f
+B29_0836:		jsr hack_batHearts		; HACK: bat never runs out of hearts while HELP ME is active (was: lda wNumHearts / beq B29_0849)
+	nop
 
 B29_083a:		dec $ae			; c6 ae
 B29_083c:		bne B29_0847 ; d0 09
 
 B29_083e:		lda #$3c		; a9 3c
 B29_0840:		sta $ae			; 85 ae
-B29_0842:		lda #$01		; a9 01
-B29_0844:		jsr $e753		; 20 53 e7
+B29_0842:		jsr hack_batDrain		; HACK: no heart drain while HELP ME is active (was: lda #$01 / jsr $e753)
+	nop
+	nop
 B29_0847:		clc				; 18 
 B29_0848:		rts				; 60 
 
@@ -4971,3 +4972,62 @@ B29_1fa5:		ora ($0e, x)	; 01 0e
 B29_1fa7:	.db $04
 B29_1fa8:		cpy #$38		; c0 38
 B29_1faa:		.db $01
+
+
+;=========================================================================================
+; HACK: HELP ME cheat hooks (flag = wPartnerSubweapons[0])
+;=========================================================================================
+hack_isImmune:
+	lda $80
+	ora $ad
+	ora wPartnerSubweapons.w
+	rts
+
+hack_perFrame:
+	lda $af
+	beq hack_perFrame_skip
+	dec $af
+hack_perFrame_skip:
+	lda wPartnerSubweapons.w
+	beq hack_perFrame_end
+	ldx #$01
+hack_perFrame_slot:
+	ldy $85, x
+	lda hack_multiShotTbl.w, y
+	sta $87, x
+	dex
+	bpl hack_perFrame_slot
+hack_perFrame_end:
+; Alucard has no tiles for a triple shot icon: his shot level stops at double (1)
+	lda wCurrPlayer.w
+	cmp #$03
+	bne hack_perFrame_ret
+	lda $88
+	lsr a
+	beq hack_perFrame_ret
+	dec $88
+hack_perFrame_ret:
+	rts
+
+; triple shot (2) only for the sub-weapons the game lets pick up double/triple shot for (func_17_0242 refuses ids 5-7 and $0b):
+; axe, cross, dagger, holy water, Grant's dagger and axe. Sub-weapon ids are 0-$0b.
+hack_multiShotTbl:
+	.db $00 $02 $02 $02 $02 $00 $00 $00 $02 $02 $00 $00
+
+hack_batHearts:
+	lda wNumHearts
+	ora wPartnerSubweapons.w
+	bne hack_batHearts_ok
+	pla
+	pla
+	jmp B29_0849
+hack_batHearts_ok:
+	rts
+
+hack_batDrain:
+	lda wPartnerSubweapons.w
+	bne hack_batDrain_free
+	lda #$01
+	jmp $e753
+hack_batDrain_free:
+	rts

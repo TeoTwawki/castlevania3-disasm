@@ -354,7 +354,7 @@ soundData_49:
 
 soundData_2f:
 	.db $98
-	.db $01
+	.db $00 ; HACK: only the 1st instrument (was $01: also played the noise puff)
 	.db $03
 	.dw sound2f_instrument03
 	.db $06

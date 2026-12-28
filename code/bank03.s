@@ -1361,6 +1361,97 @@ B3_1d66:	.db $03
 hack_partnerBitTbl_b3:
 	.db $00 $02 $04 $08
 
+; HACK: in: Y = room group. out: carry set when that stage's partner NPC (bank02 $826f table, object id - 1 = partner id)
+; is already owned or is the current partner. Group 2 never counts. Preserves X, Y.
+hack_partnerOwned:
+	cpy #$02
+	beq hack_po_no
+	tya
+	pha
+	lda $826f, y
+	beq hack_po_none
+	sec
+	sbc #$01
+	beq hack_po_none
+	cmp #$04
+	bcs hack_po_none
+	cmp $3a
+	beq hack_po_yes
+	tay
+	lda wOwnedPartners.w
+	and hack_partnerBitTbl_b3.w, y
+	beq hack_po_none
+hack_po_yes:
+	pla
+	tay
+	sec
+	rts
+hack_po_none:
+	pla
+	tay
+hack_po_no:
+	clc
+	rts
+
+; HACK: replaces "ldy wCurrRoomGroup / lda $8171, y" in the boss-clear scene: per-group "has a partner scene" flag,
+; forced to 0 (normal stage end) when that stage's partner is already owned. Returns Y = group.
+hack_sceneTbl:
+	ldy $32
+	jsr hack_partnerOwned
+	bcs hack_sceneTbl_none
+	lda $8171, y
+	rts
+hack_sceneTbl_none:
+	lda #$00
+	rts
+
+; HACK: returns Z=1 (join scene plays) unless every partner NPC in the room (entities with alarm 3, object id-1 = partner id,
+; same test the join phase uses) is already owned or is the current partner. With no partner NPC at all: original rule ($3a == $ff).
+hack_joinCheck:
+	lda #$00
+	sta $00
+	ldx #$01
+hack_joinCheck_next:
+	lda wEntityObjectIdxes.w, x
+	beq hack_joinCheck_skipEnt
+	lda wEntityAlarmOrStartYforSinusoidalMovement.w, x
+	cmp #$03
+	bne hack_joinCheck_skipEnt
+	lda wEntityObjectIdxes.w, x
+	sec
+	sbc #$01
+	beq hack_joinCheck_skipEnt
+	cmp #$04
+	bcs hack_joinCheck_skipEnt
+	tay
+	cpy $3a
+	beq hack_joinCheck_found
+	lda wOwnedPartners.w
+	and hack_partnerBitTbl_b3.w, y
+	beq hack_joinCheck_join     ; unowned partner NPC: play the join
+hack_joinCheck_found:
+	lda #$00                    ; owned partner: remove the NPC so no later phase can join/animate it
+	sta wEntityObjectIdxes.w, x
+	sta wOamSpecIdxDoubled.w, x
+	sty $00                     ; remember that an owned partner NPC exists
+hack_joinCheck_skipEnt:
+	inx
+	cpx #$0d
+	bne hack_joinCheck_next
+	lda $00
+	bne hack_joinCheck_owned
+	lda $3a                     ; no partner NPC: original rule
+	cmp #$ff
+	rts
+hack_joinCheck_join:
+	lda #$ff
+	cmp #$ff
+	rts
+hack_joinCheck_owned:
+	lda #$00
+	cmp #$ff
+	rts
+
 ; input: a - id of the character joining. preserves a, x, y.
 ; sets $3a to the new partner, then runs $87ec (as the original code did)
 hack_recordJoin:
@@ -1373,8 +1464,13 @@ hack_recordJoin:
 	cmp #$ff
 	beq hack_recordJoin_fresh
 	tax
-	lda $86
-	sta wPartnerSubweapons.w, x ; save the previous partner's sub-weapon
+	lda $88
+	asl a
+	asl a
+	asl a
+	asl a
+	ora $86
+	sta wPartnerSubweapons.w, x ; save the previous partner's sub-weapon + shot level (high nibble)
 	lda wOwnedPartners.w
 	ora hack_partnerBitTbl_b3.w, x
 	bne hack_recordJoin_merge
@@ -1387,7 +1483,15 @@ hack_recordJoin_merge:
 	sta $3a
 	tax
 	lda wPartnerSubweapons.w, x
+	pha
+	and #$0f
 	sta $86                    ; new partner starts with their own saved sub-weapon
+	pla
+	lsr a
+	lsr a
+	lsr a
+	lsr a
+	sta $88                    ; and shot level
 	lda wOwnedPartners.w
 	ora hack_partnerBitTbl_b3.w, x
 	sta wOwnedPartners.w

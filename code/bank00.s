@@ -942,10 +942,12 @@ B0_0e48:		jmp vramQueueControlByte1AndNumsDigitTiles		; 4c fc e8
 
 
 vramQueueOtherCharImage:
-B0_0e4b:		lda wCurrCharacterIdx			; a5 3b
-B0_0e4d:		eor #$01		; 49 01
-B0_0e4f:		tay				; a8 
-B0_0e50:		lda wUsableChars.w, y
+B0_0e4b:		jsr hack_nextCharId		; HACK: portrait of the next character in the swap cycle (was: idx eor 1 -> wUsableChars)
+	nop
+	nop
+	nop
+	nop
+	nop
 B0_0e53:		bmi B0_0e5c ; 30 07
 
 B0_0e55:		tay				; a8 
@@ -1005,9 +1007,10 @@ B0_0eb8:		sbc #$04		; e9 04
 B0_0eba:		sta $0434		; 8d 34 04
 B0_0ebd:		lda $8ed3, y	; b9 d3 8e
 B0_0ec0:		sta $046c		; 8d 6c 04
-B0_0ec3:		lda #$01		; a9 01
-B0_0ec5:		sta $04c0		; 8d c0 04
-B0_0ec8:		rts				; 60 
+B0_0ec3:		jmp hack_hudIcon		; HACK: Alucard's holy water uses his own icon layout (was: lda #$01 / sta $04c0 / rts)
+	nop
+	nop
+	nop
 
 
 B0_0ec9:		.db $00				; 00
@@ -1483,14 +1486,17 @@ B0_1167:		sta $041a		; 8d 1a 04
 B0_116a:		sta $041b		; 8d 1b 04
 B0_116d:		sta $048a		; 8d 8a 04
 B0_1170:		sta $048b		; 8d 8b 04
-B0_1173:		ldx #$00		; a2 00
-B0_1175:		txa				; 8a 
-B0_1176:		sta $0780, x	; 9d 80 07
-B0_1179:		inx				; e8 
-B0_117a:		cpx #$43		; e0 43
-B0_117c:		bne B0_1176 ; d0 f8
+B0_1173:		jmp hack_clearHigh		; HACK: stage-start clear of $0780-$07c2 that keeps $07bc-$07bf (HELP ME flag, partner sub-weapons)
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 
-B0_117e:		rts				; 60 
 
 
 clearCollisionValues:
@@ -1517,7 +1523,7 @@ B0_119c:		lda $bd			; a5 bd
 B0_119e:		pha				; 48 
 B0_119f:		lda $be			; a5 be
 B0_11a1:		pha				; 48 
-B0_11a2:		jsr clearAlargePartOfWram_50hUp_todo		; 20 28 e8
+B0_11a2:		jsr hack_clear50		; HACK: keeps $07bc-$07bf across the clear (was: jsr clearAlargePartOfWram_50hUp_todo)
 B0_11a5:		pla				; 68 
 B0_11a6:		sta $be			; 85 be
 B0_11a8:		pla				; 68 
@@ -1999,7 +2005,7 @@ B0_14b1:		jsr set_2c_to_01h		; 20 ce e5
 .ifdef INSTANT_CHAR_SWAP
 	lda #$01
 .else
-B0_14b4:		lda #$3c		; a9 3c
+B0_14b4:		lda #$01		; HACK: fast swap (was lda #$3c)
 .endif
 B0_14b6:		sta wGenericStateTimer			; 85 30
 B0_14b8:		inc $6b			; e6 6b
@@ -2025,7 +2031,7 @@ func_00_14cf:
 .ifdef INSTANT_CHAR_SWAP
 	lda #$01
 .else
-B0_14cf:		lda #$4c		; a9 4c
+B0_14cf:		lda #$01		; HACK: fast swap (was lda #$4c)
 .endif
 B0_14d1:		sta wGenericStateTimer			; 85 30
 B0_14d3:		lda wEntityBaseX.w		; ad 38 04
@@ -2315,7 +2321,7 @@ B0_1695:		sta wEntityBaseX.w		; 8d 38 04
 .ifdef INSTANT_CHAR_SWAP
 	lda #$01
 .else
-B0_1698:		lda #$3c		; a9 3c
+B0_1698:		lda #$01		; HACK: fast swap (was lda #$3c)
 .endif
 B0_169a:		sta wGenericStateTimer			; 85 30
 B0_169c:		inc $6b			; e6 6b

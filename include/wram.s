@@ -908,7 +908,7 @@ wSoundModeSongSelected: ; $780
 w781:
     dsb $bc-$81
 
-wPartnerSubweapons: ; $7bc HACK: saved sub-weapon per character id (0-3)
+wPartnerSubweapons: ; $7bc HACK: saved sub-weapon per character id (1-3); byte 0 = HELP ME flag
     dsb 4
 
 w7c0:

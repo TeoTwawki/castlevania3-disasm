@@ -21,8 +21,8 @@ data_1f_0fd2:
 	.db $1e $08 $04
 	.db $24 $08 $06
 	.db $24 $04 $06
-	.db $2a $06 $0c
-	.db $34 $06 $0c
+	.db $2a $06 $08	; HACK: Alucard transform stops after the crouch frames (was $0c: also burst $32 and smoke $34)
+	.db $38 $06 $08	; HACK: Alucard revert starts at the crouch frames (was $34 $06 $0c)
 	.db $40 $06 $06
 	.db $46 $06 $08
 	.db $46 $06 $08

@@ -180,8 +180,9 @@ B2_0118:		cmp #$01		; c9 01
 B2_011a:		bne B2_011e ; d0 02
 
 B2_011c:		sta $2f			; 85 2f
-B2_011e:		ldy wCurrRoomGroup			; a4 32
-B2_0120:		lda $8171, y	; b9 71 81
+B2_011e:		jsr hack_sceneTbl		; HACK: no partner scene when that partner is already owned (was: ldy wCurrRoomGroup / lda $8171, y)
+	nop
+	nop
 B2_0123:		beq B2_015f ; f0 3a
 
 B2_0125:		cmp #$02		; c9 02
@@ -1173,8 +1174,8 @@ B2_0770:		sta $07f3		; 8d f3 07
 B2_0773:		rts				; 60 
 
 
-B2_0774:		lda #$ff			; HACK: always take the no-partner (join) path (was: lda $3a)
-B2_0776:		cmp #$ff		; c9 ff
+B2_0774:		jsr hack_joinCheck		; HACK: join scene only if this stage's partner isn't owned yet (was: lda $3a / cmp #$ff)
+	nop
 B2_0778:		beq B2_0783 ; f0 09
 
 B2_077a:		lda #$11		; a9 11

@@ -431,18 +431,19 @@ sound3d_instrument06:
 sound46_instrument03:
 	.db $03 $30 $89 $10 $60 $30 $60 $40
 	.db $60 $50 $60 $60 $60 $70 $60 $80
-	.db $60 $90 $60 $a0 $60 $b0 $60 $c0
+	.db $60 $90 $60 $70 $60 $40 $60 $10 ; HACK: short fade after ~30 frames (was $90 $a0 $b0 $c0 ...)
 .ifdef INSTANT_CHAR_SWAP
-	.db $60 $d0 $60 $e0 $60 $ff $60 $b0
+	.db $60 $ff $60 $e0 $60 $ff $60 $b0
 .else
-	.db $60 $d0 $60 $e0 $60 $e0 $60 $b0
+	.db $60 $ff $60 $e0 $60 $e0 $60 $b0 ; HACK: $ff ends the sound here (was $d0)
 .endif
 	.db $60 $90 $60 $70 $60 $50 $60 $30
 	.db $60 $20 $60 $10 $60 $0c $30 $8d
 	.db $31 $60 $41 $50 $51 $40 $61 $30
 	.db $71 $20 $81 $10 $91 $00 $a0 $f0
 	.db $b0 $e0 $c0 $d0 $d0 $c0 $e0 $b0
-	.db $f0 $a0 $03 $30 $89 $10 $60 $30
+	.db $f0 $a0 $ff ; HACK: sound ends here (was $03 $30 $89 $10 $60 $30: a 2nd repeat of the swell that no longer matches the swap)
+	.db $30 $89 $10 $60 $30
 	.db $60 $40 $60 $50 $60 $60 $60 $70
 	.db $60 $80 $60 $90 $60 $a0 $60 $b0
 	.db $60 $c0 $60 $d0 $60 $e0 $60 $e0

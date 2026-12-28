@@ -20,6 +20,17 @@ with open('castlevania3.bin', 'rb') as f:
 with open('original/OR.chr', 'rb') as f:
     chrData = f.read()
 
+# Hack: HUD partner icons. Copies of existing 1KB-page-1 tiles into unused tiles of page 7
+# (dest offset, source offset, length) within CHR ROM.
+hackChrCopies = [
+    (0x1f00, 0x700, 128),
+    (0x1f80, 0x660, 64),
+    (0x1fc0, 0x5a0, 32),
+]
+chrData = bytearray(chrData)
+for dest, src, length in hackChrCopies:
+    chrData[dest:dest+length] = chrData[src:src+length]
+
 if isExtended:
     chrData += bytearray(0x100000-len(chrData))
 
