@@ -2862,7 +2862,7 @@ hack_nextCharId_done:
 	rts
 
 ; HACK: HUD sub-weapon icon. Alucard's own sprite bank has no holy water icon tiles, so his holy water
-; icon is a separate layout (his group $06, idx $34) drawn from tiles $78/$7a, which his shortened transform frees.
+; icon is a separate layout (his group $06, idx $46, see hack_oamGroup3 in bank1b) drawn from tiles $78/$7a, which his shortened transform frees.
 hack_hudIcon:
 	lda #$01
 	sta $04c0
@@ -2873,7 +2873,7 @@ hack_hudIcon:
 	lda wCurrSubweapon.w, y
 	cmp #$04
 	bne hack_hudIcon_end
-	lda #$34
+	lda #$46
 	sta $0418
 	lda #$06
 	sta $04a4
