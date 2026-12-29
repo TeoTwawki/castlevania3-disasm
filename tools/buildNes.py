@@ -35,14 +35,18 @@ for off, data in alucardChrEdits:
     chrData[off:off+len(data)] = data
 
 # Hack: the ending/credits draw Alucard with his bat-transform tiles in page 7. The HUD icons below replace
-# those tiles, so keep an unmodified copy of page 7 in the spare last 1KB page (127); the credits map it
-# instead (see hack_endingSprBank).
-chrData[0x1fc00:0x20000] = chrData[0x1c00:0x2000]
+# those tiles. CHR ROM has no spare page (page $7f is the game's blank "CB_EMPTY" page), so the CHR is doubled
+# to 256KB: the second half mirrors the first, so every existing bank value behaves as before, and page $fe
+# holds an unmodified copy of page 7 that the credits map instead (see hack_endingSprBank).
+chrData = chrData + chrData
+chrData[0xfe*1024:0xff*1024] = chrData[0x1c00:0x2000]
+header[5] = 0x20
 
 for dest, src, length in hackChrCopies:
     chrData[dest:dest+length] = chrData[src:src+length]
 
 if isExtended:
+    header[5] = 0x80
     chrData += bytearray(0x100000-len(chrData))
 
 with open('castlevania3build.nes', 'wb') as f:

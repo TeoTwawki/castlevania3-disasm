@@ -2881,7 +2881,7 @@ hack_hudIcon_end:
 	rts
 
 ; HACK: the ending/credits (game states $0c/$0d) draw Alucard with his bat-transform tiles in CHR page 7,
-; which now hold the HUD icons. They use an unmodified copy of that page (page $7f) instead.
+; which now hold the HUD icons. They use an unmodified copy of that page (page $fe, see tools/buildNes.py) instead.
 hack_endingSprBank:
 	sta wChrBankSpr_0400
 	lda $18
@@ -2891,7 +2891,7 @@ hack_endingSprBank:
 	bcs hack_endingSprBank_end
 	cpy #$03
 	bne hack_endingSprBank_end
-	lda #$7f
+	lda #$fe
 	sta wChrBankSpr_0400
 hack_endingSprBank_end:
 	rts
