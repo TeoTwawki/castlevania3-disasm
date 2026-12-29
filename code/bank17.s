@@ -242,7 +242,7 @@ B23_1233:		bne B23_11d6 ; d0 a1
 B23_1235:		lda $80			; a5 80
 B23_1237:		bne B23_125f ; d0 26
 
-B23_1239:		jsr hack_contactCheck		; HACK: no contact damage while immune, so an enemy can't override the moving-platform state in $81 (was: jsr $b377)
+B23_1239:		jsr hack_contactCheck		; HACK: no damaging contact while immune, so an enemy can't override the moving-platform state in $81 (was: jsr $b377)
 B23_123c:		bcs B23_125f ; b0 21
 
 B23_123e:		lda $0657, x	; bd 57 06
@@ -2090,11 +2090,15 @@ B23_1d0b:		jsr func_16_0131		; 20 31 81
 	sta wCurrEntityPhaseFuncAddr+1
 	jmp (wCurrEntityPhaseFuncAddr)
 
-; HACK: immune (invincibility potion $ad, or HELP ME) = enemy contact is ignored entirely. Otherwise the contact damage code
-; overwrote $81 (standing on a moving platform) and the player fell through the platform. Carry set = no contact.
+; HACK: immune (invincibility potion $ad, or HELP ME) = damaging contact is ignored. Otherwise the contact damage code
+; overwrote $81 (standing on a moving platform) and the player fell through the platform. Non-damaging contact values
+; ($0657,x < $10: platforms, stage-exit door triggers, ...) are still processed. Carry set = no contact.
 hack_contactCheck:
 	lda $ad
 	ora $07bc
+	beq hack_contactCheck_go
+	lda $0657, x
+	and #$f0
 	beq hack_contactCheck_go
 	sec
 	rts
