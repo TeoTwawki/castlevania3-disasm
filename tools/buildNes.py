@@ -29,12 +29,18 @@ hackChrCopies = [
     (0x1fc0, 0x5a0, 32),
 ]
 chrData = bytearray(chrData)
-for dest, src, length in hackChrCopies:
-    chrData[dest:dest+length] = chrData[src:src+length]
 
 # Alucard graphics modernization, credit: Wilver (see tools/alucardSprites.py)
 for off, data in alucardChrEdits:
     chrData[off:off+len(data)] = data
+
+# Hack: the ending/credits draw Alucard with his bat-transform tiles in page 7. The HUD icons below replace
+# those tiles, so keep an unmodified copy of page 7 in the spare last 1KB page (127); the credits map it
+# instead (see hack_endingSprBank).
+chrData[0x1fc00:0x20000] = chrData[0x1c00:0x2000]
+
+for dest, src, length in hackChrCopies:
+    chrData[dest:dest+length] = chrData[src:src+length]
 
 if isExtended:
     chrData += bytearray(0x100000-len(chrData))

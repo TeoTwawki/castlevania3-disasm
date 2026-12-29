@@ -1355,6 +1355,8 @@ B3_1d64:	.db $03
 B3_1d65:	.db $03
 B3_1d66:	.db $03
 
+; the original data above is terminated by $ff (padding): keep one $ff so table readers still stop here
+	.db $ff
 ;=========================================================================================
 ; HACK: partner ownership tracking (see hack_cycleCharacter in bank01)
 ;=========================================================================================
@@ -1362,10 +1364,8 @@ hack_partnerBitTbl_b3:
 	.db $00 $02 $04 $08
 
 ; HACK: in: Y = room group. out: carry set when that stage's partner NPC (bank02 $826f table, object id - 1 = partner id)
-; is already owned or is the current partner. Group 2 never counts. Preserves X, Y.
+; is already owned or is the current partner. Preserves X, Y.
 hack_partnerOwned:
-	cpy #$02
-	beq hack_po_no
 	tya
 	pha
 	lda $826f, y

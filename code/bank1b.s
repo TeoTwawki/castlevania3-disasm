@@ -1237,9 +1237,11 @@ changeLampGfx:
 	rts
 .endif
 
+; the original data above is terminated by $ff (padding): keep one $ff so table readers still stop here
+	.db $ff
 ;=========================================================================================
 ; HACK: Alucard's bank has no holy water item art at the tiles the dropped item uses ($66/$68 are bat tiles),
-; so for Alucard draw it with his HUD holy water layout (group 6 / spec $34, same offsets, tiles $78/$7a)
+; so for Alucard draw it with his HUD holy water layout (group 6 / new spec $46,$48, same offsets, tiles $78/$7a)
 ;=========================================================================================
 hack_specGroup:
 	ldy wEntityOamSpecGroupDoubled.w, x
@@ -1266,9 +1268,54 @@ hack_specIdx:
 	beq hack_specIdx_item
 	cpy #$52
 	bne hack_specIdx_end
-	ldy #$36
+	ldy #$48
 	rts
 hack_specIdx_item:
-	ldy #$34
+	ldy #$46
 hack_specIdx_end:
 	rts
+
+; copy of the group-3 OAM spec table (original entries unchanged; the credits scenes share them)
+; plus two new entries for Alucard's holy water item ($46) and thrown bottle ($48)
+hack_oamGroup3:
+	.dw data_1a_03be
+	.dw data_1a_0a29
+	.dw data_1a_0a3a
+	.dw data_1a_0a4b
+	.dw data_1a_0a3a
+	.dw data_1a_0a5c
+	.dw data_1a_0a6d
+	.dw data_1a_0ace
+	.dw data_1a_0b15
+	.dw data_1a_0b23
+	.dw data_1a_0b31
+	.dw data_1a_0ac0
+	.dw data_1a_0a7e
+	.dw data_1a_0a8f
+	.dw data_1a_0aa9
+	.dw data_1a_0adc
+	.dw data_1a_0aea
+	.dw data_1a_0b01
+	.dw data_1a_0b3f
+	.dw data_1a_0b47
+	.dw data_1a_0b4f
+	.dw data_1a_0b57
+	.dw data_1a_0b6b
+	.dw data_1a_0b82
+	.dw data_1a_0b90
+	.dw data_1a_0b9e
+	.dw data_1a_0bba
+	.dw data_1a_0b9e
+	.dw data_1a_0b90
+	.dw data_1a_0b82
+	.dw data_1a_0b6b
+	.dw data_1a_0b57
+	.dw data_1a_0bd6
+	.dw data_1a_0bdb
+	.dw data_1a_0be0
+	.dw hack_oamHolyItem
+	.dw hack_oamHolyThrown
+hack_oamHolyItem:
+	.db $02 $f0 $78 $01 $f8 $f1 $7a $00
+hack_oamHolyThrown:
+	.db $01 $f0 $7c $01 $fc

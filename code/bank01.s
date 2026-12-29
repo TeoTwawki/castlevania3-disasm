@@ -2711,6 +2711,8 @@ B1_1eb5:		.db $00				; 00
 B1_1eb6:		.db $00				; 00
 B1_1eb7:		.db $00				; 00
 
+; the original data above is terminated by $ff (padding): keep one $ff so table readers still stop here
+	.db $ff
 ;=========================================================================================
 ; HACK: all partners collectable; the swap button cycles Trevor -> each owned partner -> Trevor
 ; wOwnedPartners ($07f7) has bit (1<<id) set for each collected partner (Sypha=1, Grant=2, Alucard=3)
@@ -2876,4 +2878,20 @@ hack_hudIcon:
 	lda #$06
 	sta $04a4
 hack_hudIcon_end:
+	rts
+
+; HACK: the ending/credits (game states $0c/$0d) draw Alucard with his bat-transform tiles in CHR page 7,
+; which now hold the HUD icons. They use an unmodified copy of that page (page $7f) instead.
+hack_endingSprBank:
+	sta wChrBankSpr_0400
+	lda $18
+	sec
+	sbc #$0c
+	cmp #$02
+	bcs hack_endingSprBank_end
+	cpy #$03
+	bne hack_endingSprBank_end
+	lda #$7f
+	sta wChrBankSpr_0400
+hack_endingSprBank_end:
 	rts

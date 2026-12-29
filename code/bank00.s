@@ -5,8 +5,7 @@ b0_loadCurrPlayerSprChrBanks:
 	sta wChrBankSpr_0000
 	clc
 	adc #$01
-	sta wChrBankSpr_0400
-	rts
+	jmp hack_endingSprBank	; HACK: credits use an untouched copy of Alucard's page 7 (was: sta wChrBankSpr_0400 / rts)
 
 @playerBaseChrBank:
 	.db $00 $04 $02 $06

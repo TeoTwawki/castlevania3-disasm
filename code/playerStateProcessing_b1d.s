@@ -4974,6 +4974,8 @@ B29_1fa8:		cpy #$38		; c0 38
 B29_1faa:		.db $01
 
 
+; the original data above is terminated by $ff (padding): keep one $ff so table readers still stop here
+	.db $ff
 ;=========================================================================================
 ; HACK: HELP ME cheat hooks (flag = wPartnerSubweapons[0])
 ;=========================================================================================
