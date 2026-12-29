@@ -2095,7 +2095,7 @@ B23_1d0b:		jsr func_16_0131		; 20 31 81
 ; ($0657,x < $10: platforms, stage-exit door triggers, ...) are still processed. Carry set = no contact.
 hack_contactCheck:
 	lda $ad
-	ora $07bc
+	ora wPartnerSubweapons.w
 	beq hack_contactCheck_go
 	lda $0657, x
 	and #$f0

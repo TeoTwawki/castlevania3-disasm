@@ -2824,28 +2824,6 @@ hack_loadWeapon_b1:
 +	sta $88
 	rts
 
-; HACK: the work-RAM clear on block/stage load wipes $0700-$07f5, which holds the HELP ME flag and the
-; partners' saved sub-weapons ($07bc-$07bf). Keep them on the stack across it.
-hack_clear50:
-	lda $07bf
-	pha
-	lda $07be
-	pha
-	lda $07bd
-	pha
-	lda $07bc
-	pha
-	jsr clearAlargePartOfWram_50hUp_todo
-	pla
-	sta $07bc
-	pla
-	sta $07bd
-	pla
-	sta $07be
-	pla
-	sta $07bf
-	rts
-
 ; HACK: every game start (new game, password, continue) begins as Trevor with the partner slot staged
 hack_startSession:
 	lda #$00
@@ -2879,20 +2857,6 @@ hack_nextCharId_fromPartner:
 hack_nextCharId_trevor:
 	lda #$00
 hack_nextCharId_done:
-	rts
-
-; HACK: replaces the stage-start clear of $0780-$07c2, leaving $07bc-$07bf alone
-hack_clearHigh:
-	ldx #$00
-	txa
-hack_clearHigh_loop:
-	sta $0780, x
-	inx
-	cpx #$3c
-	bne hack_clearHigh_loop
-	sta $07c0
-	sta $07c1
-	sta $07c2
 	rts
 
 ; HACK: HUD sub-weapon icon. Alucard's own sprite bank has no holy water icon tiles, so his holy water

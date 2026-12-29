@@ -1486,16 +1486,14 @@ B0_1167:		sta $041a		; 8d 1a 04
 B0_116a:		sta $041b		; 8d 1b 04
 B0_116d:		sta $048a		; 8d 8a 04
 B0_1170:		sta $048b		; 8d 8b 04
-B0_1173:		jmp hack_clearHigh		; HACK: stage-start clear of $0780-$07c2 that keeps $07bc-$07bf (HELP ME flag, partner sub-weapons)
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
+B0_1173:		ldx #$00		; a2 00
+B0_1175:		txa				; 8a 
+B0_1176:		sta $0780, x	; 9d 80 07
+B0_1179:		inx				; e8 
+B0_117a:		cpx #$43		; e0 43
+B0_117c:		bne B0_1176 ; d0 f8
+
+B0_117e:		rts				; 60 
 
 
 
@@ -1523,7 +1521,7 @@ B0_119c:		lda $bd			; a5 bd
 B0_119e:		pha				; 48 
 B0_119f:		lda $be			; a5 be
 B0_11a1:		pha				; 48 
-B0_11a2:		jsr hack_clear50		; HACK: keeps $07bc-$07bf across the clear (was: jsr clearAlargePartOfWram_50hUp_todo)
+B0_11a2:		jsr clearAlargePartOfWram_50hUp_todo		; 20 28 e8
 B0_11a5:		pla				; 68 
 B0_11a6:		sta $be			; 85 be
 B0_11a8:		pla				; 68 

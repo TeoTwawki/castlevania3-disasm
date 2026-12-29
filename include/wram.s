@@ -894,7 +894,13 @@ wTimeSpecialDMCSoundPlayed: ; $6c8
     db
 
 w6c9:
-    dsb $e0-$c9
+    db
+; HACK: saved sub-weapon per character id (1-3); byte 0 = HELP ME flag. $6ca-$6cd is never wiped or used by the game
+; (the old home at $7bc-$7bf is the sprite palette buffer, which later stages overwrite)
+wPartnerSubweapons: ; $6ca
+    dsb 4
+w6ce:
+    dsb $e0-$ce
 
 wCurrCollisionValues: ; $6e0
     dsb $90
@@ -906,13 +912,7 @@ wSoundModeSongSelected: ; $780
     db
 
 w781:
-    dsb $bc-$81
-
-wPartnerSubweapons: ; $7bc HACK: saved sub-weapon per character id (1-3); byte 0 = HELP ME flag
-    dsb 4
-
-w7c0:
-    dsb $c2-$c0
+    dsb $c2-$81
 
 wSpawnerID: ; $7c2
     dsb NUM_SPAWNERS
