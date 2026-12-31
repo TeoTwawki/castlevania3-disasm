@@ -4323,8 +4323,8 @@ playerState12_stairIdle:
 	jsr playerState12_14_body
 	nop
 .else
-B28_198e:		lda wJoy1ButtonsPressed			; a5 28
-B28_1990:		and #PADF_B		; 29 40
+B28_198e:		jsr hack_stairTramp		; HACK: Alucard attacks on stairs (returns Z=0 when the original B-press path should run)
+	nop
 .endif
 B28_1992:		bne B28_1972 ; d0 de
 

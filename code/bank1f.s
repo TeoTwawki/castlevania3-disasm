@@ -3198,6 +3198,10 @@ hack_exitTramp:
 	jsr setBank_c000_toRom1eh
 	jmp hack_exitId
 
+hack_stairTramp:
+	jsr setBank_c000_toRom1eh
+	jmp hack_stairIdle
+
 .org $1ff0
 	.asc "MAST900000"
 	

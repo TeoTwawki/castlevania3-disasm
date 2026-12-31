@@ -3348,3 +3348,25 @@ hack_exitId_fork:
 	sta wGameSubstate
 	sta wEntityState.w	; the join scene leaves the player invisible; the map shows him
 	rts
+
+; Alucard attack on stairs: B throws the fireball (alucardAttacked) and uses his stair "item" pose as the twitch.
+; Called in place of the stair-idle "B pressed?" test. Returns Z=0 only when another character pressed B
+; (original path), otherwise Z=1.
+hack_stairIdle:
+	lda wJoy1ButtonsPressed
+	and #PADF_B
+	beq hack_stairIdle_done
+	lda wCurrPlayer.w
+	cmp #PLAYER_ALUCARD
+	bne hack_stairIdle_ret
+	lda wJoy1NewButtonsPressed
+	and #PADF_B
+	beq hack_stairIdle_done
+	jsr alucardAttacked
+	bcc hack_stairIdle_done
+	lda #PS_STAIR_ITEM
+	jsr setPlayerState_resetAnimation
+hack_stairIdle_done:
+	lda #$00
+hack_stairIdle_ret:
+	rts
