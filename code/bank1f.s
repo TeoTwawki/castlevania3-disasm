@@ -3187,6 +3187,17 @@ initExtRamAndMMC5Regs:
 	jmp initMMC5Regs
 .endif
 
+.org $1fd0
+; HACK: the fork helpers live in bank 1e, which is not always the bank at $c000 (name entry / other paths map bank 7 there).
+; These always-mapped stubs select bank 1e first.
+hack_mapInit:
+	jsr setBank_c000_toRom1eh
+	jmp initSound
+
+hack_exitTramp:
+	jsr setBank_c000_toRom1eh
+	jmp hack_exitId
+
 .org $1ff0
 	.asc "MAST900000"
 	

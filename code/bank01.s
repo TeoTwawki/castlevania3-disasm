@@ -2895,3 +2895,25 @@ hack_endingSprBank:
 	sta wChrBankSpr_0400
 hack_endingSprBank_end:
 	rts
+
+; HACK: stage exit lookup. Y = exit table row. Loads the exit id into $a4 as before; leaving Sypha's level (exit id 3)
+; goes to the route map (game state 8) first, which then loads the ghost ship or the marsh.
+
+; HACK: destination list pointer for the map's selected option. The map after Sypha's level (group 2, section 4)
+; offers the ghost ship (top) or the marsh (bottom) instead of the Cyclops/marsh choice. It is recognised by the flag
+; wShipFork that hack_exitId sets ($a4 is also the name-entry cursor, so it can't be trusted); the forest's fork arrives without it.
+hack_mapDestPtr:
+	lda $a9a6, y
+	sta $09
+	lda wShipFork.w
+	cmp #$03
+	bne hack_mapDestPtr_end
+	inc wShipFork.w		; 4 = used up
+	lda #<hack_cyclopsForkDest
+	sta $08
+	lda #>hack_cyclopsForkDest
+	sta $09
+hack_mapDestPtr_end:
+	rts
+
+; (group, section, room): upper option = the ghost ship, lower option = the marsh (6,0,1)

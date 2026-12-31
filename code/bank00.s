@@ -1613,8 +1613,9 @@ B0_1229:		lda wCurrRoomIdx			; a5 34
 B0_122b:		cmp $9246, y	; d9 46 92
 B0_122e:		bne B0_123e ; d0 0e
 
-B0_1230:		lda $9247, y	; b9 47 92
-B0_1233:		sta $a4			; 85 a4
+B0_1230:		jsr hack_exitTramp	; HACK: Sypha's level exit shows the route fork (was: lda $9247,y / sta $a4)
+	nop
+	nop
 B0_1235:		lda #$00		; a9 00
 B0_1237:		sta $6b			; 85 6b
 B0_1239:		lda #$17		; a9 17

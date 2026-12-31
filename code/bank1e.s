@@ -3227,3 +3227,124 @@ randomOffsets:
 	.db $00 $01 $02 $03 $fd $fe $ff
 
 .endif
+
+; HACK: map screen panel for the fork after Sypha's level (exit id 3 left in $a4 by hack_exitId in bank01).
+; The panel is the map image seen through attribute-0 tiles; variant 1's corridor, route lines and floor logic are reused.
+hack_mapAttr:
+	lda wShipFork.w
+	cmp #$03
+	bne +
+	lda #<hack_shipAttr
+	sta $08
+	lda #>hack_shipAttr
+	sta $09
++	jmp $ad48			; func_01_0d48 in bank01
+
+; reveals the ship region of the map image (attribute columns 2-5 = x 64..191, tile rows 12..19)
+hack_shipAttr:
+	.db $23 $da $00 $04 $00 $fe
+	.db $23 $e2 $00 $04 $00 $ff
+
+hack_mapListTbl:
+	lda $ae25, y
+	sta $0a
+	lda $ae26, y
+	sta $0b
+	lda wShipFork.w
+	cmp #$03
+	bne +
+	lda #<hack_shipTbl
+	sta $0a
+	lda #>hack_shipTbl
+	sta $0b
++	rts
+
+; tile lists that blank the map image (cols 3..28, rows 4..19) except the ship region (cols 9..21, rows 12..19):
+; rows 4-11 reuse variant 1's lists, rows 12-19 blank the left (6 wide) and right (7 wide) parts
+hack_shipTbl:
+	.dw $aec7 $aedf $aef7 $af0f
+	.dw hack_shipL4 hack_shipL5 hack_shipL6 hack_shipL7
+	.dw $ffff
+
+hack_shipL4:
+	.db $21 $83 $00 $06 $00 $fe  $21 $96 $00 $07 $00 $fe  $21 $a3 $00 $06 $00 $fe  $21 $b6 $00 $07 $00 $ff
+hack_shipL5:
+	.db $21 $c3 $00 $06 $00 $fe  $21 $d6 $00 $07 $00 $fe  $21 $e3 $00 $06 $00 $fe  $21 $f6 $00 $07 $00 $ff
+hack_shipL6:
+	.db $22 $03 $00 $06 $00 $fe  $22 $16 $00 $07 $00 $fe  $22 $23 $00 $06 $00 $fe  $22 $36 $00 $07 $00 $ff
+hack_shipL7:
+	.db $22 $43 $00 $06 $00 $fe  $22 $56 $00 $07 $00 $fe  $22 $63 $00 $06 $00 $fe  $22 $76 $00 $07 $00 $ff
+
+; sprite entity list (spec, x, y) = variant 1's, with the upper route's destination (the skull) moved onto the ship
+hack_mapEntPtr:
+	lda $0780
+	asl a
+	tay
+	lda data_01_0dd7.w, y
+	sta $08
+	lda data_01_0dd7.w+1, y
+	sta $09
+	lda wShipFork.w
+	cmp #$03
+	bne +
+	lda #<hack_shipEnts
+	sta $08
+	lda #>hack_shipEnts
+	sta $09
++	rts
+
+hack_shipEnts:
+	.db $a4 $00 $f8		; entity 1: off screen (variant 1 uses it for the route we came by)
+	.db $ac $77 $33		; entity 2: upper route = the ship route sprite of the overview map (there at $77,$7b; panel is 72 lines higher)
+	.db $d6 $5f $2b		; entity 3: marker (overview: $5f,$73)
+	.db $d8 $81 $1a		; entity 4: boss skull (overview: $81,$62)
+	.db $a4 $5a $3e		; entity 5: lower route, Cyclops to the mire
+	.db $d6 $5f $2b		; entity 6: marker
+	.db $d8 $5d $45		; entity 7: skull at the end of the mire route
+	.db $a4 $00 $f8		; entity 8: off screen
+	.db $a4 $00 $f8		; entity 9: off screen
+	.db $ff
+
+hack_mapScroll:
+	ldx #$00
+-	lda $a715, y
+	sta $0783, x
+	iny
+	inx
+	cpx #$05
+	bne -
+	lda wShipFork.w
+	cmp #$03
+	bne +
+	ldx #$04
+-	lda hack_shipScroll.w, x
+	sta $0783, x
+	dex
+	bpl -
++	rts
+
+; speed X (8.8) = 0, speed Y = 2.25/frame, 32 frames: ends at X=0, Y=72
+hack_shipScroll:
+	.db $00 $00 $40 $02 $20
+
+; destinations of the fork after Sypha's level (group, section, room): ghost ship, marsh (read from bank01's hack_mapDestPtr)
+hack_cyclopsForkDest:
+	.db $03 $00 $02
+	.db $06 $00 $01
+
+hack_exitId:
+	lda $9247, y
+	sta $a4
+	cmp #$03
+	beq hack_exitId_fork
+	lda #$00
+	sta wShipFork.w		; any other exit clears the flag (power-on RAM garbage)
+	rts
+hack_exitId_fork:
+	sta wShipFork.w		; A = 3 is the marker
+	lda #$08
+	sta wGameState
+	lda #$00
+	sta wGameSubstate
+	sta wEntityState.w	; the join scene leaves the player invisible; the map shows him
+	rts

@@ -899,8 +899,10 @@ w6c9:
 ; (the old home at $7bc-$7bf is the sprite palette buffer, which later stages overwrite)
 wPartnerSubweapons: ; $6ca
     dsb 4
-w6ce:
-    dsb $e0-$ce
+wShipFork: ; $6ce HACK: 3 while the map after Sypha's level is active; not cleared by the game, so only the exact value 3 counts (set by hack_exitId, cleared when its destination is chosen)
+    db
+w6cf:
+    dsb $e0-$cf
 
 wCurrCollisionValues: ; $6e0
     dsb $90

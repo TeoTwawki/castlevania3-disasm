@@ -17,7 +17,7 @@ B1_05b9:		jsr jumpTablePreserveY		; 20 6d e8
 	.dw gameState8_substateStub
 
 gameState8_substate0:
-B1_05d6:		jsr initSound		; 20 27 e2
+B1_05d6:		jsr hack_mapInit		; HACK: selects bank 1e at $c000 for the map hooks, then initSound
 B1_05d9:		jsr fillFirst3NametablesWith0		; 20 fd eb
 B1_05dc:		jsr $e78a		; 20 8a e7
 B1_05df:		ldy #$00		; a0 00
@@ -62,7 +62,7 @@ B1_0623:		lda data_01_0e1f.w, y	; b9 1f ae
 B1_0626:		sta $08			; 85 08
 B1_0628:		lda data_01_0e1f.w+1, y	; b9 20 ae
 B1_062b:		sta $09			; 85 09
-B1_062d:		jsr func_01_0d48		; 20 48 ad
+B1_062d:		jsr hack_mapAttr		; HACK: ship panel for the fork after Sypha's level (was: jsr func_01_0d48)
 B1_0630:		lda #$78		; a9 78
 B1_0632:		ldy #$00		; a0 00
 B1_0634:		jsr setGenericTimerToYA		; 20 8e e5
@@ -155,10 +155,14 @@ gameState8_substate4:
 B1_06b1:		lda $0780		; ad 80 07
 B1_06b4:		asl a			; 0a
 B1_06b5:		tay				; a8 
-B1_06b6:		lda $ae25, y	; b9 25 ae
-B1_06b9:		sta $0a			; 85 0a
-B1_06bb:		lda $ae26, y	; b9 26 ae
-B1_06be:		sta $0b			; 85 0b
+B1_06b6:		jsr hack_mapListTbl		; HACK: pointer to this variant's tile-list table (was: lda $ae25,y / sta $0a / lda $ae26,y / sta $0b)
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 B1_06c0:		lda $0781		; ad 81 07
 B1_06c3:		asl a			; 0a
 B1_06c4:		tay				; a8 
@@ -185,16 +189,34 @@ B1_06e3:		asl a			; 0a
 B1_06e4:		clc				; 18 
 B1_06e5:		adc $0780		; 6d 80 07
 B1_06e8:		tay				; a8 
-B1_06e9:		lda $a715, y	; b9 15 a7
-B1_06ec:		sta $0783		; 8d 83 07
-B1_06ef:		lda $a716, y	; b9 16 a7
-B1_06f2:		sta $0784		; 8d 84 07
-B1_06f5:		lda $a717, y	; b9 17 a7
-B1_06f8:		sta $0785		; 8d 85 07
-B1_06fb:		lda $a718, y	; b9 18 a7
-B1_06fe:		sta $0786		; 8d 86 07
-B1_0701:		lda $a719, y	; b9 19 a7
-B1_0704:		sta $0787		; 8d 87 07
+B1_06e9:		jsr hack_mapScroll		; HACK: copies the 5 scroll bytes (was 5x lda $a715+n,y / sta $0783+n); ship fork overrides them
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 B1_0707:		lda #$00		; a9 00
 B1_0709:		sta $0788		; 8d 88 07
 B1_070c:		sta $0789		; 8d 89 07
@@ -414,13 +436,19 @@ B1_086c:		php				; 08
 B1_086d:	.db $04
 B1_086e:		ora $06			; 05 06
 B1_0870:		php				; 08 
-B1_0871:		lda $0780		; ad 80 07
-B1_0874:		asl a			; 0a
-B1_0875:		tay				; a8 
-B1_0876:		lda data_01_0dd7.w, y	; b9 d7 ad
-B1_0879:		sta $08			; 85 08
-B1_087b:		lda data_01_0dd7.w+1, y	; b9 d8 ad
-B1_087e:		sta $09			; 85 09
+B1_0871:		jsr hack_mapEntPtr		; HACK: entity list pointer (was: lda $0780 / asl a / tay / lda data_01_0dd7.w,y / sta $08 / lda data_01_0dd7.w+1,y / sta $09)
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 B1_0880:		ldx #$01		; a2 01
 B1_0882:		ldy #$00		; a0 00
 B1_0884:		lda ($08), y	; b1 08
@@ -566,9 +594,10 @@ B1_096c:		lda $0780		; ad 80 07
 B1_096f:		asl a			; 0a
 B1_0970:		tay				; a8 
 B1_0971:		lda $a9a5, y	; b9 a5 a9
-B1_0974:		sta $08			; 85 08
-B1_0976:		lda $a9a6, y	; b9 a6 a9
-B1_0979:		sta $09			; 85 09
+	sta $08			; 85 08
+	jsr hack_mapDestPtr	; HACK: fork after Sypha's level has its own destinations (was: lda $a9a6,y / sta $09)
+	nop
+	nop
 B1_097b:		lda $0790		; ad 90 07
 B1_097e:		asl a			; 0a
 B1_097f:		clc				; 18 
